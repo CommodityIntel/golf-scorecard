@@ -1,5 +1,645 @@
-<!-- ... existing code ... -->
-    /* Tee Shot Toggle Button */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clubhouse" />
+  <meta name="theme-color" content="#183a2c" />
+  <title>Clubhouse Scorecard</title>
+  <style>
+    :root {
+      --bg-page: #f4f1ea;
+      --bg-card: #f9f7f2;
+      --bg-white: #ffffff;
+      --green-dark: #183a2c;
+      --green-tile: #234b3a;
+      --green-mid: #2d6a4f;
+      --green-soft: #e6efe9;
+      --gold: #e9c46a;
+      --gold-deep: #d4af37;
+      --gold-soft: #f6eed6;
+      --ink: #1e2622;
+      --ink-muted: #5c6661;
+      --border: #dcd7cc;
+      --input-border: #d5cfc2;
+      --red: #b23a3a;
+      --red-soft: #f5b8b8;
+      --amber: #c27803;
+      --amber-soft: #f8d486;
+      --radius-card: 14px;
+      --radius-input: 10px;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: #10241b;
+      color: var(--ink);
+      min-height: 100%;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container */
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Augusta Green Header */
+    .app-header {
+      background: var(--green-dark);
+      color: #f9f7f2;
+      padding-top: env(safe-area-inset-top, 0px);
+      border-bottom: 2px solid var(--gold-deep);
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px 11px;
+      border-bottom: 1px solid rgba(233, 196, 106, 0.22);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green-tile);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f9f7f2;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin: 2px 0 0;
+      font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: rgba(249, 247, 242, 0.74);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 6px;
+      min-height: 44px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Main Content Area */
+    .app-main {
+      flex: 1;
+      padding: 14px 12px calc(30px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cream Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(24, 58, 44, 0.05);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 0 0 10px;
+    }
+
+    /* Form Controls (16px font size prevents iOS Safari auto-zoom) */
+    .meta-row-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .meta-row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .meta-row-1 > div,
+    .meta-row-2 > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 390px) {
+      .meta-row-1,
+      .meta-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 8px 11px;
+      font-size: 16px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg-white);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-input);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    /* Fix iOS Safari native date input overflowing its grid column */
+    input[type="date"].input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 44px;
+      line-height: 26px;
+      text-align: left;
+    }
+
+    input[type="date"].input::-webkit-date-and-time-value {
+      text-align: left;
+      min-width: 0;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(24, 58, 44, 0.12);
+    }
+
+    /* Live Summary Strip (#183a2c with 3x2 grid of #234b3a tiles) */
+    .summary-strip {
+      background: var(--green-dark);
+      color: #ffffff;
+      border-radius: var(--radius-card);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(24, 58, 44, 0.18);
+    }
+
+    .summary-tile {
+      background: var(--green-tile);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .summary-tile-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(249, 247, 242, 0.78);
+    }
+
+    .summary-tile-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 3px;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .tile-val-under { color: #7ae582 !important; }
+    .tile-val-over { color: #ff8585 !important; }
+    .tile-val-pen { color: var(--red-soft) !important; }
+    .tile-val-lb { color: var(--amber-soft) !important; }
+    .tile-val-index { color: var(--gold) !important; font-size: 21px; }
+
+    /* Score Shape Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-icon {
+      position: relative;
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+    }
+
+    .leg-eagle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--green-mid);
+      border-radius: 50%;
+    }
+
+    .leg-eagle::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1.5px solid var(--green-mid);
+      border-radius: 50%;
+    }
+
+    .leg-birdie::after {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border: 1.75px solid var(--green-mid);
+      border-radius: 50%;
+    }
+
+    .leg-bogey::after {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border: 1.75px solid var(--red);
+      border-radius: 2px;
+    }
+
+    .leg-double::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--red);
+      border-radius: 2px;
+    }
+
+    .leg-double::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1.5px solid var(--red);
+      border-radius: 1px;
+    }
+
+    /* Traditional Scorecard Grid */
+    .scorecard-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(24, 58, 44, 0.06);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .scorecard-wrap.flipping {
+      transform: scaleY(0.96);
+      opacity: 0.65;
+    }
+
+    .scorecard-banner {
+      background: var(--green-dark);
+      color: #f9f7f2;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--gold-deep);
+    }
+
+    .scorecard-banner-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .scorecard-banner-hint {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Gold-trimmed Flip Button */
+    .flip-btn {
+      background: var(--green-tile);
+      color: var(--gold);
+      border: 1.25px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 14px;
+      min-height: 32px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .flip-btn:active {
+      transform: scale(0.94);
+      background: rgba(233, 196, 106, 0.18);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.sc-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.sc-table th,
+    table.sc-table td {
+      border-bottom: 1px solid #e2ddd2;
+      border-right: 1px solid #e7e2d7;
+      padding: 4px 2px;
+      min-width: 48px;
+    }
+
+    table.sc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Sticky Left Header Column */
+    table.sc-table .sticky-left {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      min-width: 86px;
+      max-width: 86px;
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-right: 1.5px solid var(--border);
+      box-shadow: 2px 0 5px rgba(24, 58, 44, 0.06);
+    }
+
+    /* Sticky Right OUT / IN Column */
+    table.sc-table .sticky-right {
+      position: sticky;
+      right: 0;
+      z-index: 6;
+      min-width: 54px;
+      max-width: 54px;
+      font-weight: 800;
+      font-size: 13px;
+      border-left: 1.5px solid var(--border);
+      border-right: none;
+      background: var(--green-soft) !important;
+      color: var(--green-dark);
+      box-shadow: -2px 0 5px rgba(24, 58, 44, 0.06);
+    }
+
+    /* Row 1: HOLE */
+    table.sc-table .row-hole th {
+      background: #eae5d9;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 4px;
+    }
+
+    table.sc-table .row-hole .sticky-left {
+      background: #eae5d9;
+    }
+
+    table.sc-table .row-hole .sticky-right {
+      background: var(--green-dark) !important;
+      color: var(--gold) !important;
+    }
+
+    /* Row 2: PAR */
+    table.sc-table .row-par td { background: var(--bg-card); }
+    table.sc-table .row-par .sticky-left { background: var(--bg-card); color: var(--green-dark); }
+
+    /* Row 3: SCORE */
+    table.sc-table .row-score td { background: var(--bg-white); }
+    table.sc-table .row-score .sticky-left { background: var(--bg-white); color: var(--ink); }
+
+    /* Row 4: +/- */
+    table.sc-table .row-pm td { background: var(--bg-card); }
+    table.sc-table .row-pm .sticky-left { background: var(--bg-card); color: var(--green-dark); }
+
+    /* Row 5: PENALTIES */
+    table.sc-table .row-pen td { background: var(--bg-white); }
+    table.sc-table .row-pen .sticky-left { background: var(--bg-white); color: var(--red); }
+
+    /* Row 6: LOST BALLS */
+    table.sc-table .row-lb td { background: #fbf8f1; }
+    table.sc-table .row-lb .sticky-left { background: #fbf8f1; color: var(--amber); }
+
+    /* Row 7: TEE SHOT */
+    table.sc-table .row-tee td { background: var(--bg-white); }
+    table.sc-table .row-tee .sticky-left { background: var(--bg-white); color: var(--green-dark); }
+
+    /* Cell Inputs (16px font size so iOS Safari never auto-zooms) */
+    .cell-input {
+      width: 42px;
+      height: 40px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .cell-input::-webkit-inner-spin-button,
+    .cell-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .cell-input:focus {
+      background: var(--bg-white);
+      border-color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(24, 58, 44, 0.14);
+    }
+
+    .cell-input.par-input {
+      color: var(--green-dark);
+    }
+
+    .cell-input.pen-input {
+      color: var(--red);
+    }
+
+    .cell-input.lb-input {
+      color: var(--amber);
+    }
+
+    /* Score Shape Indicator Wrapper */
+    .score-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 40px;
+    }
+
+    .score-birdie::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1.75px solid var(--green-mid);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .score-eagle::before {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border: 1.5px solid var(--green-mid);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .score-eagle::after {
+      content: '';
+      position: absolute;
+      inset: 4.5px;
+      border: 1.5px solid var(--green-mid);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .score-bogey::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1.75px solid var(--red);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .score-double::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border: 1.5px solid var(--red);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .score-double::after {
+      content: '';
+      position: absolute;
+      inset: 5.5px;
+      border: 1.5px solid var(--red);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    /* Tee Shot Toggle Button (Unplayed -> Check -> X) */
     .tee-btn {
       width: 40px;
       height: 40px;
@@ -33,8 +673,514 @@
     }
 
     .text-under { color: var(--green-mid) !important; }
-/* ... existing code ... -->
-<!-- ... existing code ... -->
+    .text-over { color: var(--red) !important; }
+    .text-even { color: var(--ink-muted) !important; }
+
+    /* Full Round Totals Card */
+    table.totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.totals-table th {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green-dark);
+      padding: 9px 6px;
+      border-bottom: 1.5px solid var(--border);
+      background: #eae5d9;
+    }
+
+    table.totals-table th:first-child {
+      text-align: left;
+      padding-left: 12px;
+    }
+
+    table.totals-table td {
+      padding: 9px 6px;
+      text-align: center;
+      border-bottom: 1px solid #e7e2d7;
+      font-weight: 700;
+    }
+
+    table.totals-table td:first-child {
+      text-align: left;
+      padding-left: 12px;
+      color: var(--ink);
+    }
+
+    table.totals-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.totals-table td.tot-col {
+      background: var(--gold-soft);
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-input);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green-dark);
+      color: #f9f7f2;
+      border: 1px solid var(--green-dark);
+      box-shadow: 0 3px 10px rgba(24, 58, 44, 0.2);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--green-dark);
+      border: 1px solid var(--input-border);
+    }
+
+    .btn-danger-outline {
+      background: var(--bg-white);
+      color: var(--red);
+      border: 1px solid rgba(178, 58, 58, 0.38);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* History Tab */
+    .hcp-banner {
+      background: var(--green-dark);
+      color: #f9f7f2;
+      border-radius: var(--radius-card);
+      padding: 16px;
+      border: 1px solid var(--gold-deep);
+      box-shadow: 0 4px 14px rgba(24, 58, 44, 0.2);
+    }
+
+    .hcp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hcp-number {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      margin-top: 4px;
+    }
+
+    .hcp-pill {
+      background: var(--green-tile);
+      border: 1px solid rgba(233, 196, 106, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .hcp-meta {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: rgba(249, 247, 242, 0.86);
+      line-height: 1.45;
+    }
+
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .history-card:hover {
+      border-color: var(--green-dark);
+      box-shadow: 0 3px 10px rgba(24, 58, 44, 0.08);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .history-course {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 0;
+    }
+
+    .history-date {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .history-score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .history-gross {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green-dark);
+      line-height: 1;
+    }
+
+    .history-pm {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .history-badges {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e7e2d7;
+    }
+
+    .stat-chip {
+      background: var(--bg-page);
+      border: 1px solid #e4dfd4;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .stat-chip-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .stat-chip-val {
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .stat-chip.pen .stat-chip-val { color: var(--red); }
+    .stat-chip.lb .stat-chip-val { color: var(--amber); }
+
+    /* Courses Tab & Online Search */
+    .api-key-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .api-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--green-soft);
+      border: 1px solid rgba(45, 106, 79, 0.25);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .api-msg {
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .api-msg.info {
+      display: block;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .api-msg.err {
+      display: block;
+      background: #fdf2f2;
+      border: 1px solid rgba(178, 58, 58, 0.35);
+      color: var(--red);
+    }
+
+    .api-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .api-result-item {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .par-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .par-live-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: var(--green-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .par-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+    }
+
+    .par-mini-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .par-mini-box span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .par-mini-input {
+      width: 100%;
+      min-height: 40px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--bg-white);
+      color: var(--ink);
+      padding: 0;
+    }
+
+    .course-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.65);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      background: #eae5d9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green-dark);
+      color: #f9f7f2;
+      border: 1.5px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-bar">
+        <div class="brand-left">
+          <div class="crest" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9c46a" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 21V4m0 0l11 4.5L6 13" />
+              <circle cx="6" cy="21" r="1.5" fill="#e9c46a" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">CLUBHOUSE SCORECARD</h1>
+            <p class="brand-sub">Personal Golf Tracker</p>
+          </div>
+        </div>
+      </div>
+      <nav class="tab-nav" role="tablist">
+        <button id="tab-btn-scorecard" class="tab-btn active" onclick="switchTab('scorecard')" role="tab">Scorecard</button>
+        <button id="tab-btn-history" class="tab-btn" onclick="switchTab('history')" role="tab">History (15)</button>
+        <button id="tab-btn-courses" class="tab-btn" onclick="switchTab('courses')" role="tab">Courses</button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- ===================================================== -->
+      <!-- TAB 1: SCORECARD                                      -->
+      <!-- ===================================================== -->
+      <section id="panel-scorecard" class="tab-panel active">
+        <!-- 1. Round Metadata Card (NO Rating and NO Slope) -->
+        <div class="card">
+          <div class="meta-row-1">
+            <div>
+              <label class="field-label" for="meta-course">Course Name</label>
+              <input id="meta-course" class="input" type="text" placeholder="Enter course name..." oninput="updateMeta('courseName', this.value)" />
+            </div>
+            <div>
+              <label class="field-label" for="quick-course-select">Load Saved Course</label>
+              <select id="quick-course-select" class="select" onchange="handleQuickCourse(this.value)">
+                <option value="">Select course...</option>
+              </select>
+            </div>
+          </div>
+          <div class="meta-row-2">
+            <div>
+              <label class="field-label" for="meta-date">Date</label>
+              <input id="meta-date" class="input tabular" type="date" onchange="updateMeta('date', this.value)" />
+            </div>
+            <div>
+              <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openConfirm('reset')">Clear Card</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Live Summary Strip (3x2 Grid of #234b3a Tiles) -->
+        <div class="summary-strip tabular">
+          <div class="summary-tile">
+            <div class="summary-tile-label">Score</div>
+            <div id="strip-score" class="summary-tile-val">—</div>
+          </div>
+          <div class="summary-tile">
+            <div class="summary-tile-label">To Par (+/-)</div>
+            <div id="strip-pm" class="summary-tile-val">E</div>
+          </div>
+          <div class="summary-tile">
+            <div class="summary-tile-label">Penalties</div>
+            <div id="strip-pen" class="summary-tile-val tile-val-pen">0</div>
+          </div>
           <div class="summary-tile">
             <div class="summary-tile-label">Lost Balls</div>
             <div id="strip-lb" class="summary-tile-val tile-val-lb">0</div>
@@ -45,7 +1191,70 @@
           </div>
           <div class="summary-tile">
             <div class="summary-tile-label">Index</div>
-<!-- ... existing code ... -->
+            <div id="strip-index" class="summary-tile-val tile-val-index">--</div>
+          </div>
+        </div>
+
+        <!-- 3. Score Shape Legend -->
+        <div class="legend-bar">
+          <span class="legend-item"><span class="leg-icon leg-eagle"></span>Eagle (-2+)</span>
+          <span class="legend-item"><span class="leg-icon leg-birdie"></span>Birdie (-1)</span>
+          <span class="legend-item">Plain = Par</span>
+          <span class="legend-item"><span class="leg-icon leg-bogey"></span>Bogey (+1)</span>
+          <span class="legend-item"><span class="leg-icon leg-double"></span>Double+ (+2+)</span>
+        </div>
+
+        <!-- 4. Single Flippable Scorecard Grid (Front 9 <-> Back 9) -->
+        <div id="scorecard-wrap" class="scorecard-wrap">
+          <div class="scorecard-banner">
+            <span id="sc-banner-title" class="scorecard-banner-title">FRONT 9 (HOLES 1–9)</span>
+            <button type="button" id="flip-btn" class="flip-btn" onclick="flipScorecard()" aria-label="Flip between Front 9 and Back 9">Flip</button>
+          </div>
+          <div id="sc-table-scroll" class="table-scroll">
+            <table id="active-sc-table" class="sc-table"></table>
+          </div>
+        </div>
+
+        <!-- 5. Full Round Totals Card -->
+        <div class="card" style="padding: 13px 0 8px;">
+          <div style="padding: 0 14px 10px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="card-title" style="margin:0;">Full Round Totals</h2>
+            <span id="totals-par-badge" class="tabular" style="font-size:12px; font-weight:700; color:var(--green-dark); background:var(--green-soft); padding:4px 10px; border-radius:999px;">Par 72</span>
+          </div>
+          <table class="totals-table">
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th>Front 9 (OUT)</th>
+                <th>Back 9 (IN)</th>
+                <th>Full Round</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Par</td>
+                <td id="ft-out-par">36</td>
+                <td id="ft-in-par">36</td>
+                <td id="ft-tot-par" class="tot-col">72</td>
+              </tr>
+              <tr>
+                <td>Score</td>
+                <td id="ft-out-score">—</td>
+                <td id="ft-in-score">—</td>
+                <td id="ft-tot-score" class="tot-col">—</td>
+              </tr>
+              <tr>
+                <td>To Par (+/-)</td>
+                <td id="ft-out-pm">E</td>
+                <td id="ft-in-pm">E</td>
+                <td id="ft-tot-pm" class="tot-col">E</td>
+              </tr>
+              <tr>
+                <td style="color:var(--red);">Penalties</td>
+                <td id="ft-out-pen" style="color:var(--red);">0</td>
+                <td id="ft-in-pen" style="color:var(--red);">0</td>
+                <td id="ft-tot-pen" class="tot-col" style="color:var(--red);">0</td>
+              </tr>
               <tr>
                 <td style="color:var(--amber);">Lost Balls</td>
                 <td id="ft-out-lb" style="color:var(--amber);">0</td>
@@ -59,10 +1268,484 @@
                 <td id="ft-tot-tee" class="tot-col">0/18</td>
               </tr>
             </tbody>
-<!-- ... existing code ... -->
+          </table>
+          <div style="padding: 12px 14px 4px;">
+            <button type="button" class="btn btn-primary" style="width:100%; min-height:48px; font-size:15px;" onclick="saveCurrentRound()">Save Round to History</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 2: HISTORY (15)                                   -->
+      <!-- ===================================================== -->
+      <section id="panel-history" class="tab-panel">
+        <!-- Handicap Index Summary Card -->
+        <div class="hcp-banner">
+          <div class="hcp-top">
+            <div>
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.14em; color:var(--gold); font-weight:700;">Handicap Index</div>
+              <div id="hist-hcp-val" class="hcp-number tabular">--</div>
+              <div id="hist-hcp-sub" style="font-size:12px; color:rgba(249,247,242,0.85); margin-top:4px;">Need at least 3 saved rounds</div>
+            </div>
+            <div class="hcp-pill tabular"><span id="hist-count">0</span> / 15 Rounds</div>
+          </div>
+          <div class="hcp-meta">
+            Index is computed from your best <strong>Score vs. Par</strong> differentials across your last 15 saved rounds (no Course Rating or Slope required).
+            <span id="hist-diffs-used"></span>
+          </div>
+        </div>
+        <!-- Rolling 15-Round List -->
+        <div id="history-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 3: COURSES                                        -->
+      <!-- ===================================================== -->
+      <section id="panel-courses" class="tab-panel">
+        <!-- Search Online Courses (GolfCourseAPI.com) -->
+        <div class="card">
+          <h2 class="card-title">Search Online Courses</h2>
+          <!-- Private API Key Setup (Stored locally on device only) -->
+          <div id="gcapi-key-setup" style="margin-bottom:10px;">
+            <label class="field-label" for="gcapi-key-input">GolfCourseAPI Key (Stored privately on this device)</label>
+            <div class="api-key-row">
+              <input id="gcapi-key-input" class="input" type="password" placeholder="Paste your free GolfCourseAPI key..." autocomplete="off" />
+              <button type="button" class="btn btn-primary btn-sm" style="min-height:44px; flex-shrink:0;" onclick="saveGolfApiKey()">Save</button>
+            </div>
+          </div>
+          <div id="gcapi-key-connected" class="api-status-bar" style="display:none;">
+            <span>✓ GolfCourseAPI Connected</span>
+            <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px; padding:4px 10px; font-size:11px;" onclick="editGolfApiKey()">Change Key</button>
+          </div>
+          <!-- Course Search Input -->
+          <div>
+            <label class="field-label" for="gcapi-search-input">Search 30,000+ Courses</label>
+            <div class="api-key-row">
+              <input id="gcapi-search-input" class="input" type="search" placeholder="e.g., Pebble Beach, Maderas..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchOnlineCourses();}" />
+              <button id="gcapi-search-btn" type="button" class="btn btn-primary btn-sm" style="min-height:44px; flex-shrink:0;" onclick="searchOnlineCourses()">Search</button>
+            </div>
+          </div>
+          <div id="gcapi-msg" class="api-msg"></div>
+          <div id="gcapi-results" class="api-results"></div>
+        </div>
+
+        <!-- Save New Course Form (Manual Fallback - NO Rating and NO Slope) -->
+        <div class="card">
+          <h2 class="card-title">Save New Course</h2>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label class="field-label" for="new-c-name">Course Name</label>
+              <input id="new-c-name" class="input" type="text" placeholder="e.g., Encinitas Ranch GC" />
+            </div>
+            <div>
+              <div class="par-section-head">
+                <label class="field-label" style="margin:0;">Front 9 Pars (Holes 1–9)</label>
+                <span id="nc-out-badge" class="par-live-pill tabular">OUT: 36</span>
+              </div>
+              <div id="new-c-front-pars" class="par-grid-9"></div>
+            </div>
+            <div>
+              <div class="par-section-head">
+                <label class="field-label" style="margin:0;">Back 9 Pars (Holes 10–18)</label>
+                <span id="nc-in-badge" class="par-live-pill tabular">IN: 36 &middot; TOTAL: 72</span>
+              </div>
+              <div id="new-c-back-pars" class="par-grid-9"></div>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addCustomCourse()">Save Course to Library</button>
+          </div>
+        </div>
+
+        <!-- Saved Courses List -->
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 4px;">
+          <span style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--green-dark);">Saved Courses</span>
+          <span id="courses-count" style="font-size:12px; font-weight:600; color:var(--ink-muted);">3 courses</span>
+        </div>
+        <div id="courses-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Round Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="detail-title" class="card-title" style="margin:0;">Course Name</h3>
+          <div id="detail-sub" style="font-size:12px; color:var(--ink-muted); margin-top:3px;"></div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeDetailModal()" aria-label="Close">&times;</button>
+      </div>
+      <div id="detail-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+        <button id="detail-delete-btn" type="button" class="btn btn-danger-outline btn-sm">Delete Round</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-box" style="max-width:340px;">
+      <h3 id="confirm-title" class="card-title">Confirm</h3>
+      <p id="confirm-body" style="font-size:14px; color:var(--ink-muted); margin:0 0 16px; line-height:1.45;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-danger btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Saved!</div>
+
+  <script>
+    const KEYS = {
+      ACTIVE: 'clubhouse_v4_active',
+      HISTORY: 'clubhouse_v4_history',
+      COURSES: 'clubhouse_v4_courses',
+      INIT: 'clubhouse_v4_init',
+      GCAPI_KEY: 'clubhouse_v4_gcapi_key',
+    };
+
+    const MAX_ROUNDS = 15;
+
+    const DEFAULT_COURSES = [
+      {
+        id: 'c-torrey',
+        name: 'Torrey Pines South',
+        pars: [4, 4, 3, 4, 4, 5, 4, 3, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5],
+      },
+      {
+        id: 'c-coronado',
+        name: 'Coronado Municipal',
+        pars: [4, 5, 4, 3, 4, 4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5],
+      },
+      {
+        id: 'c-balboa',
+        name: 'Balboa Park',
+        pars: [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5],
+      },
+    ];
+
+    function getDateStr(daysAgo = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function createSampleRounds() {
+      return [
+        {
+          id: 'sample-1',
+          courseName: 'Torrey Pines South',
+          date: getDateStr(2),
+          pars: [4, 4, 3, 4, 4, 5, 4, 3, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5],
+          scores: [5, 4, 3, 5, 4, 5, 4, 4, 5, 5, 3, 5, 5, 4, 4, 4, 4, 5],
+          pm: ['+1', '0', '0', '+1', '0', '0', '0', '+1', '0', '+1', '0', '+1', '0', '0', '0', '+1', '0', '0'],
+          pmManual: Array(18).fill(false),
+          penalties: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          lostBalls: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          goodTees: [1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1],
+        },
+        {
+          id: 'sample-2',
+          courseName: 'Coronado Municipal',
+          date: getDateStr(7),
+          pars: [4, 5, 4, 3, 4, 4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5],
+          scores: [4, 5, 5, 3, 4, 5, 4, 4, 5, 4, 4, 3, 5, 5, 4, 4, 4, 5],
+          pm: ['0', '0', '+1', '0', '0', '+1', '0', '+1', '0', '0', '0', '0', '+1', '0', '0', '+1', '0', '0'],
+          pmManual: Array(18).fill(false),
+          penalties: [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+          lostBalls: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+          goodTees: [1, 1, -1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1, -1, 1, 1],
+        },
+        {
+          id: 'sample-3',
+          courseName: 'Balboa Park',
+          date: getDateStr(14),
+          pars: [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5],
+          scores: [5, 5, 3, 5, 4, 5, 3, 5, 6, 4, 5, 4, 5, 5, 4, 3, 5, 5],
+          pm: ['+1', '+1', '0', '0', '0', '+1', '0', '+1', '+1', '0', '+1', '+1', '0', '+1', '0', '0', '+1', '0'],
+          pmManual: Array(18).fill(false),
+          penalties: [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          lostBalls: [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          goodTees: [1, -1, 1, 1, 1, -1, 1, 1, -1, 1, 1, -1, 1, -1, 1, 1, 1, 1],
+        },
+        {
+          id: 'sample-4',
+          courseName: 'Torrey Pines South',
+          date: getDateStr(21),
+          pars: [4, 4, 3, 4, 4, 5, 4, 3, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5],
+          scores: [5, 5, 3, 4, 5, 5, 5, 3, 5, 4, 4, 4, 5, 5, 5, 3, 4, 5],
+          pm: ['+1', '+1', '0', '0', '+1', '0', '+1', '0', '0', '0', '+1', '0', '0', '+1', '+1', '0', '0', '0'],
+          pmManual: Array(18).fill(false),
+          penalties: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
+          lostBalls: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          goodTees: [1, -1, 1, 1, -1, 1, 1, 1, 1, 1, -1, 1, 1, -1, 1, 1, 1, 1],
+        },
+      ];
+    }
+
+    function createBlankRound(course = DEFAULT_COURSES[0]) {
+      return {
+        courseName: course ? course.name : '',
+        date: getDateStr(0),
+        pars: course ? [...course.pars] : [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5],
+        scores: Array(18).fill(''),
+        pm: Array(18).fill(''),
+        pmManual: Array(18).fill(false),
+        penalties: Array(18).fill(''),
+        lostBalls: Array(18).fill(''),
+        goodTees: Array(18).fill(0),
+      };
+    }
+
+    let activeRound = null;
+    let historyRounds = [];
+    let savedCourses = [];
+    let pendingAction = null;
+    let activeNine = 'front'; // 'front' or 'back'
+    let lastSearchResults = [];
+
+    /* ==================== STORAGE & INIT ==================== */
+    function loadState() {
+      try {
+        const storedCourses = JSON.parse(localStorage.getItem(KEYS.COURSES) || 'null');
+        savedCourses = Array.isArray(storedCourses) && storedCourses.length ? storedCourses : [...DEFAULT_COURSES];
+
+        const initialized = localStorage.getItem(KEYS.INIT);
+        const storedHistory = JSON.parse(localStorage.getItem(KEYS.HISTORY) || 'null');
+        if (!initialized) {
+          historyRounds = createSampleRounds();
+          localStorage.setItem(KEYS.INIT, '1');
+          localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyRounds));
+          localStorage.setItem(KEYS.COURSES, JSON.stringify(savedCourses));
+        } else {
+          historyRounds = Array.isArray(storedHistory) ? storedHistory : [];
+        }
+
+        const storedActive = JSON.parse(localStorage.getItem(KEYS.ACTIVE) || 'null');
+        activeRound = storedActive && Array.isArray(storedActive.pars) && storedActive.pars.length === 18
+          ? storedActive
+          : createBlankRound(savedCourses[0]);
+        if (!Array.isArray(activeRound.pmManual)) activeRound.pmManual = Array(18).fill(false);
+        if (!Array.isArray(activeRound.lostBalls)) activeRound.lostBalls = Array(18).fill('');
+        if (!Array.isArray(activeRound.goodTees)) activeRound.goodTees = Array(18).fill(0);
+      } catch (e) {
+        savedCourses = [...DEFAULT_COURSES];
+        historyRounds = createSampleRounds();
+        activeRound = createBlankRound(savedCourses[0]);
+      }
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(KEYS.ACTIVE, JSON.stringify(activeRound));
+        localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyRounds.slice(0, MAX_ROUNDS)));
+        localStorage.setItem(KEYS.COURSES, JSON.stringify(savedCourses));
+      } catch (e) {}
+    }
+
+    /* ==================== FORMAT & MATH HELPERS ==================== */
+    function parsePM(val) {
+      if (val === '' || val === null || val === undefined) return NaN;
+      const s = String(val).trim().toUpperCase();
+      if (s === 'E' || s === '0') return 0;
+      const n = parseInt(s, 10);
+      return isNaN(n) ? NaN : n;
+    }
+
+    function fmtPM(n) {
+      if (n === 0) return 'E';
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    function pmColor(str) {
+      if (!str || str === 'E' || str === '0') return 'text-even';
+      return str.startsWith('-') ? 'text-under' : 'text-over';
+    }
+
+    function scoreShape(parVal, scrVal) {
+      const p = parseInt(parVal, 10);
+      const s = parseInt(scrVal, 10);
+      if (isNaN(p) || isNaN(s) || s <= 0) return '';
+      const d = s - p;
+      if (d <= -2) return 'score-eagle';
+      if (d === -1) return 'score-birdie';
+      if (d === 1) return 'score-bogey';
+      if (d >= 2) return 'score-double';
+      return '';
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[c]));
+    }
+
+    function calcStats(r) {
+      const sliceStats = (start, end) => {
+        let par = 0, scr = 0, scrN = 0, pm = 0, pmN = 0, pen = 0, lb = 0, tee = 0;
+        for (let i = start; i < end; i++) {
+          const p = parseInt(r.pars[i], 10);
+          if (!isNaN(p)) par += p;
+          const s = parseInt(r.scores[i], 10);
+          if (!isNaN(s)) { scr += s; scrN++; }
+          const m = parsePM(r.pm[i]);
+          if (!isNaN(m)) { pm += m; pmN++; }
+          const pn = parseInt(r.penalties[i], 10);
+          if (!isNaN(pn)) pen += pn;
+          const l = parseInt(r.lostBalls[i], 10);
+          if (!isNaN(l)) lb += l;
+          if (r.goodTees[i] === 1 || r.goodTees[i] === true) tee++;
+        }
+        return { par, scr, scrN, pm, pmN, pen, lb, tee };
+      };
+      const out = sliceStats(0, 9);
+      const inn = sliceStats(9, 18);
+      return {
+        out,
+        inn,
+        totPar: out.par + inn.par,
+        totScr: out.scr + inn.scr,
+        totScrN: out.scrN + inn.scrN,
+        totPM: out.pm + inn.pm,
+        totPMN: out.pmN + inn.pmN,
+        totPen: out.pen + inn.pen,
+        totLB: out.lb + inn.lb,
+        totTee: out.tee + inn.tee,
+      };
+    }
+
+    /* ==================== HANDICAP INDEX (SCORE VS PAR) ==================== */
+    function calcDiff(r) {
+      let playedPar = 0;
+      let playedScr = 0;
+      let count = 0;
+      for (let i = 0; i < 18; i++) {
+        const s = parseInt(r.scores[i], 10);
+        if (!isNaN(s)) {
+          playedScr += s;
+          playedPar += parseInt(r.pars[i], 10) || 4;
+          count++;
+        }
+      }
+      if (!count) return null;
+      return Math.round((playedScr - playedPar) * 10) / 10;
+    }
+
+    function calcHandicap(rounds) {
+      const diffs = rounds.map(calcDiff).filter((d) => d !== null);
+      const n = diffs.length;
+      if (n < 3) return { index: null, used: 0, total: n };
+      const sorted = [...diffs].sort((a, b) => a - b);
+      let take = 1;
+      let adj = 0;
+      if (n === 3) { take = 1; adj = -1.0; }
+      else if (n === 4) { take = 1; adj = 0; }
+      else if (n === 5) { take = 1; adj = 0; }
+      else if (n === 6) { take = 2; adj = -0.5; }
+      else if (n <= 8) { take = 2; adj = 0; }
+      else if (n <= 11) { take = 3; adj = 0; }
+      else if (n <= 14) { take = 4; adj = 0; }
+      else { take = 5; adj = 0; }
+      const usedDiffs = sorted.slice(0, take);
+      const avg = usedDiffs.reduce((a, b) => a + b, 0) / take + adj;
+      return {
+        index: Math.max(0, Math.round(avg * 10) / 10),
+        used: take,
+        total: n,
+        usedDiffs,
+      };
+    }
+
+    /* ==================== TAB SWITCHING ==================== */
+    function switchTab(name) {
+      ['scorecard', 'history', 'courses'].forEach((t) => {
+        document.getElementById('panel-' + t).classList.toggle('active', t === name);
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'history') renderHistory();
+      if (name === 'courses') {
+        syncGolfApiKeyUI();
+        renderCourses();
+      }
+    }
+
+    /* ==================== FLIPPABLE SCORECARD RENDER & EVENTS ==================== */
+    function flipScorecard() {
+      const wrap = document.getElementById('scorecard-wrap');
+      if (wrap) wrap.classList.add('flipping');
+      setTimeout(() => {
+        activeNine = activeNine === 'front' ? 'back' : 'front';
+        renderActiveScorecard();
+        const scroller = document.getElementById('sc-table-scroll');
+        if (scroller) scroller.scrollLeft = 0;
+        if (wrap) wrap.classList.remove('flipping');
+      }, 120);
+    }
+
+    function renderActiveScorecard() {
+      const isFront = activeNine === 'front';
+      setText('sc-banner-title', isFront ? 'FRONT 9 (HOLES 1–9)' : 'BACK 9 (HOLES 10–18)');
+      buildTable('active-sc-table', isFront ? 0 : 9, isFront ? 9 : 18, isFront ? 'OUT' : 'IN');
+      updateTotals();
+    }
+
+    function buildTable(tableId, start, end, totalLabel) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      let html = '<thead><tr class="row-hole"><th class="sticky-left">HOLE</th>';
+      for (let i = start; i < end; i++) {
+        html += `<th class="tabular">${i + 1}</th>`;
+      }
+      html += `<th class="sticky-right">${totalLabel}</th></tr></thead><tbody>`;
+
+      // Row 2: PAR
+      html += '<tr class="row-par"><td class="sticky-left">PAR</td>';
+      for (let i = start; i < end; i++) {
+        html += `<td><input id="par-${i}" class="cell-input par-input tabular" type="number" inputmode="numeric" min="3" max="6" value="${activeRound.pars[i]}" oninput="onHoleInput(${i}, 'par', this.value)" /></td>`;
+      }
+      html += `<td id="${totalLabel.toLowerCase()}-par" class="sticky-right tabular">36</td></tr>`;
+
+      // Row 3: SCORE
+      html += '<tr class="row-score"><td class="sticky-left">SCORE</td>';
+      for (let i = start; i < end; i++) {
+        const shp = scoreShape(activeRound.pars[i], activeRound.scores[i]);
+        html += `<td><div id="swrap-${i}" class="score-wrap ${shp}"><input id="scr-${i}" class="cell-input tabular" type="number" inputmode="numeric" min="1" max="20" placeholder="—" value="${activeRound.scores[i]}" oninput="onHoleInput(${i}, 'score', this.value)" /></div></td>`;
+      }
+      html += `<td id="${totalLabel.toLowerCase()}-score" class="sticky-right tabular">—</td></tr>`;
+
+      // Row 4: +/-
+      html += '<tr class="row-pm"><td class="sticky-left">+/-</td>';
+      for (let i = start; i < end; i++) {
+        const val = activeRound.pm[i];
+        html += `<td><input id="pm-${i}" class="cell-input tabular ${pmColor(val)}" type="text" placeholder="0" value="${esc(val)}" oninput="onHoleInput(${i}, 'pm', this.value)" /></td>`;
+      }
+      html += `<td id="${totalLabel.toLowerCase()}-pm" class="sticky-right tabular">E</td></tr>`;
+
+      // Row 5: PENALTIES
+      html += '<tr class="row-pen"><td class="sticky-left">PENALTIES</td>';
+      for (let i = start; i < end; i++) {
+        html += `<td><input id="pen-${i}" class="cell-input pen-input tabular" type="number" inputmode="numeric" min="0" max="15" placeholder="0" value="${activeRound.penalties[i]}" oninput="onHoleInput(${i}, 'pen', this.value)" /></td>`;
+      }
+      html += `<td id="${totalLabel.toLowerCase()}-pen" class="sticky-right tabular" style="color:var(--red);">0</td></tr>`;
+
+      // Row 6: LOST BALLS
+      html += '<tr class="row-lb"><td class="sticky-left">LOST BALLS</td>';
+      for (let i = start; i < end; i++) {
+        html += `<td><input id="lb-${i}" class="cell-input lb-input tabular" type="number" inputmode="numeric" min="0" max="15" placeholder="0" value="${activeRound.lostBalls[i]}" oninput="onHoleInput(${i}, 'lb', this.value)" /></td>`;
+      }
       html += `<td id="${totalLabel.toLowerCase()}-lb" class="sticky-right tabular" style="color:var(--amber);">0</td></tr>`;
 
-      // Row 7: TEE SHOT
+      // Row 7: TEE SHOT (Unplayed -> Check -> X)
       html += '<tr class="row-tee"><td class="sticky-left">TEE SHOT</td>';
       for (let i = start; i < end; i++) {
         const val = activeRound.goodTees[i];
@@ -75,7 +1758,50 @@
       html += `<td id="${totalLabel.toLowerCase()}-tee" class="sticky-right tabular">0/9</td></tr>`;
 
       html += '</tbody>';
-// ... existing code ...
+      table.innerHTML = html;
+    }
+
+    function onHoleInput(idx, field, rawVal) {
+      if (field === 'par') {
+        activeRound.pars[idx] = rawVal === '' ? '' : parseInt(rawVal, 10);
+        syncAutoPM(idx);
+      } else if (field === 'score') {
+        activeRound.scores[idx] = rawVal === '' ? '' : parseInt(rawVal, 10);
+        syncAutoPM(idx);
+      } else if (field === 'pm') {
+        const clean = rawVal.trim().toUpperCase();
+        activeRound.pm[idx] = clean;
+        activeRound.pmManual[idx] = clean !== '';
+        const el = document.getElementById('pm-' + idx);
+        if (el) el.className = `cell-input tabular ${pmColor(clean)}`;
+      } else if (field === 'pen') {
+        activeRound.penalties[idx] = rawVal === '' ? '' : Math.max(0, parseInt(rawVal, 10));
+      } else if (field === 'lb') {
+        activeRound.lostBalls[idx] = rawVal === '' ? '' : Math.max(0, parseInt(rawVal, 10));
+      }
+
+      const wrap = document.getElementById('swrap-' + idx);
+      if (wrap) {
+        wrap.className = `score-wrap ${scoreShape(activeRound.pars[idx], activeRound.scores[idx])}`;
+      }
+      persist();
+      updateTotals();
+    }
+
+    function syncAutoPM(idx) {
+      const p = parseInt(activeRound.pars[idx], 10);
+      const s = parseInt(activeRound.scores[idx], 10);
+      if (!isNaN(p) && !isNaN(s) && s > 0) {
+        if (!activeRound.pmManual[idx]) {
+          const diff = s - p;
+          const formatted = diff === 0 ? '0' : diff > 0 ? `+${diff}` : `${diff}`;
+          activeRound.pm[idx] = formatted;
+          const pmEl = document.getElementById('pm-' + idx);
+          if (pmEl) {
+            pmEl.value = formatted;
+            pmEl.className = `cell-input tabular ${pmColor(formatted)}`;
+          }
+        }
       } else if (!activeRound.pmManual[idx]) {
         activeRound.pm[idx] = '';
         const pmEl = document.getElementById('pm-' + idx);
@@ -88,6 +1814,7 @@
 
     function toggleTee(idx) {
       const cur = activeRound.goodTees[idx];
+      // Cycle: Unplayed (0) -> Check (1) -> X (-1) -> Unplayed (0)
       const next = (cur === 1 || cur === true) ? -1 : cur === -1 ? 0 : 1;
       activeRound.goodTees[idx] = next;
       const btn = document.getElementById('tee-' + idx);
@@ -101,7 +1828,159 @@
     }
 
     function updateMeta(key, val) {
-// ... existing code ...
+      activeRound[key] = val;
+      persist();
+    }
+
+    function renderMeta() {
+      document.getElementById('meta-course').value = activeRound.courseName || '';
+      document.getElementById('meta-date').value = activeRound.date || getDateStr(0);
+    }
+
+    function updateTotals() {
+      const st = calcStats(activeRound);
+      const hcp = calcHandicap(historyRounds);
+
+      // OUT column (updates when Front 9 is active)
+      setText('out-par', st.out.par);
+      setText('out-score', st.out.scrN ? st.out.scr : '—');
+      const outPM = st.out.pmN ? fmtPM(st.out.pm) : 'E';
+      const outPMEl = document.getElementById('out-pm');
+      if (outPMEl) {
+        outPMEl.textContent = outPM;
+        outPMEl.className = `sticky-right tabular ${pmColor(outPM)}`;
+      }
+      setText('out-pen', st.out.pen);
+      setText('out-lb', st.out.lb);
+      setText('out-tee', `${st.out.tee}/9`);
+
+      // IN column (updates when Back 9 is active)
+      setText('in-par', st.inn.par);
+      setText('in-score', st.inn.scrN ? st.inn.scr : '—');
+      const inPM = st.inn.pmN ? fmtPM(st.inn.pm) : 'E';
+      const inPMEl = document.getElementById('in-pm');
+      if (inPMEl) {
+        inPMEl.textContent = inPM;
+        inPMEl.className = `sticky-right tabular ${pmColor(inPM)}`;
+      }
+      setText('in-pen', st.inn.pen);
+      setText('in-lb', st.inn.lb);
+      setText('in-tee', `${st.inn.tee}/9`);
+
+      // Live Summary Strip (6 tiles)
+      setText('strip-score', st.totScrN ? st.totScr : '—');
+      const totPM = st.totPMN ? fmtPM(st.totPM) : 'E';
+      const stripPMEl = document.getElementById('strip-pm');
+      stripPMEl.textContent = totPM;
+      stripPMEl.className = 'summary-tile-val';
+      if (totPM.startsWith('-')) stripPMEl.classList.add('tile-val-under');
+      else if (totPM.startsWith('+')) stripPMEl.classList.add('tile-val-over');
+      setText('strip-pen', st.totPen);
+      setText('strip-lb', st.totLB);
+      setText('strip-tee', `${st.totTee}/18`);
+      const idxStr = hcp.index !== null ? hcp.index.toFixed(1) : '--';
+      setText('strip-index', idxStr);
+
+      // Full Round Totals Table
+      setText('totals-par-badge', `Par ${st.totPar}`);
+      setText('ft-out-par', st.out.par);
+      setText('ft-in-par', st.inn.par);
+      setText('ft-tot-par', st.totPar);
+      setText('ft-out-score', st.out.scrN ? st.out.scr : '—');
+      setText('ft-in-score', st.inn.scrN ? st.inn.scr : '—');
+      setText('ft-tot-score', st.totScrN ? st.totScr : '—');
+      setColoredPM('ft-out-pm', outPM);
+      setColoredPM('ft-in-pm', inPM);
+      setColoredPM('ft-tot-pm', totPM, true);
+      setText('ft-out-pen', st.out.pen);
+      setText('ft-in-pen', st.inn.pen);
+      setText('ft-tot-pen', st.totPen);
+      setText('ft-out-lb', st.out.lb);
+      setText('ft-in-lb', st.inn.lb);
+      setText('ft-tot-lb', st.totLB);
+      setText('ft-out-tee', `${st.out.tee}/9`);
+      setText('ft-in-tee', `${st.inn.tee}/9`);
+      setText('ft-tot-tee', `${st.totTee}/18`);
+    }
+
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function setColoredPM(id, val, isTot = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = val;
+      el.className = `${isTot ? 'tot-col ' : ''}${pmColor(val)}`;
+    }
+
+    function saveCurrentRound() {
+      const st = calcStats(activeRound);
+      if (st.totScrN === 0) {
+        showToast('Enter at least one hole score first.');
+        return;
+      }
+      const name = (activeRound.courseName || '').trim() || 'Unnamed Course';
+      const entry = {
+        id: 'r-' + Date.now(),
+        courseName: name,
+        date: activeRound.date || getDateStr(0),
+        pars: [...activeRound.pars],
+        scores: [...activeRound.scores],
+        pm: [...activeRound.pm],
+        pmManual: [...activeRound.pmManual],
+        penalties: [...activeRound.penalties],
+        lostBalls: [...activeRound.lostBalls],
+        goodTees: [...activeRound.goodTees],
+      };
+      historyRounds.unshift(entry);
+      if (historyRounds.length > MAX_ROUNDS) {
+        historyRounds = historyRounds.slice(0, MAX_ROUNDS);
+      }
+      persist();
+      updateTotals();
+      showToast('Round saved to History!');
+    }
+
+    /* ==================== HISTORY RENDER & DETAIL MODAL ==================== */
+    function renderHistory() {
+      const hcp = calcHandicap(historyRounds);
+      setText('hist-count', historyRounds.length);
+      setText('hist-hcp-val', hcp.index !== null ? hcp.index.toFixed(1) : '--');
+      setText(
+        'hist-hcp-sub',
+        hcp.index !== null
+          ? `Using best ${hcp.used} of ${hcp.total} saved rounds`
+          : `Save ${3 - hcp.total} more round${3 - hcp.total === 1 ? '' : 's'} to unlock Index`
+      );
+      setText(
+        'hist-diffs-used',
+        hcp.usedDiffs ? ` Best differentials: ${hcp.usedDiffs.map((d) => fmtPM(d)).join(', ')}.` : ''
+      );
+
+      const list = document.getElementById('history-list');
+      if (historyRounds.length === 0) {
+        list.innerHTML = `<div class="card" style="text-align:center; padding:28px 16px; color:var(--ink-muted); font-size:14px;">No rounds saved yet. Enter a round on the Scorecard tab and tap <strong>Save Round to History</strong>.</div>`;
+        return;
+      }
+
+      list.innerHTML = historyRounds.map((r) => {
+        const st = calcStats(r);
+        const pmStr = st.totPMN ? fmtPM(st.totPM) : 'E';
+        return `
+          <div class="history-card" onclick="openDetailModal('${r.id}')">
+            <div class="history-top">
+              <div>
+                <h3 class="history-course">${esc(r.courseName)}</h3>
+                <div class="history-date tabular">${r.date} &middot; Par ${st.totPar}</div>
+              </div>
+              <div class="history-score tabular">
+                <div class="history-gross">${st.totScr}</div>
+                <div class="history-pm ${pmColor(pmStr)}">${pmStr}</div>
+              </div>
+            </div>
+            <div class="history-badges tabular">
               <div class="stat-chip">
                 <div class="stat-chip-label">To Par</div>
                 <div class="stat-chip-val ${pmColor(pmStr)}">${pmStr}</div>
@@ -111,7 +1990,55 @@
                 <div class="stat-chip-val">${st.totTee}/18</div>
               </div>
               <div class="stat-chip pen">
-// ... existing code ...
+                <div class="stat-chip-label">Penalties</div>
+                <div class="stat-chip-val">${st.totPen}</div>
+              </div>
+              <div class="stat-chip lb">
+                <div class="stat-chip-label">Lost Balls</div>
+                <div class="stat-chip-val">${st.totLB}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDetailModal(id) {
+      const r = historyRounds.find((x) => x.id === id);
+      if (!r) return;
+      const st = calcStats(r);
+      const pmStr = st.totPMN ? fmtPM(st.totPM) : 'E';
+      setText('detail-title', r.courseName);
+      setText('detail-sub', `${r.date} · Score ${st.totScr} (${pmStr}) · Par ${st.totPar}`);
+
+      const buildReadGrid = (start, end, label, sub) => {
+        let h = `<div class="scorecard-wrap"><div class="scorecard-banner"><span class="scorecard-banner-title">${label}</span><span class="scorecard-banner-hint">Swipe &rarr;</span></div><div class="table-scroll"><table class="sc-table"><thead><tr class="row-hole"><th class="sticky-left">HOLE</th>`;
+        for (let i = start; i < end; i++) h += `<th>${i + 1}</th>`;
+        h += `<th class="sticky-right">${label === 'FRONT 9' ? 'OUT' : 'IN'}</th></tr></thead><tbody>`;
+
+        // Par
+        h += `<tr class="row-par"><td class="sticky-left">PAR</td>`;
+        for (let i = start; i < end; i++) h += `<td>${r.pars[i]}</td>`;
+        h += `<td class="sticky-right">${sub.par}</td></tr>`;
+
+        // Score
+        h += `<tr class="row-score"><td class="sticky-left">SCORE</td>`;
+        for (let i = start; i < end; i++) {
+          const shp = scoreShape(r.pars[i], r.scores[i]);
+          h += `<td><span class="score-wrap ${shp}" style="width:32px;height:30px;font-weight:700;">${r.scores[i] || '—'}</span></td>`;
+        }
+        h += `<td class="sticky-right">${sub.scrN ? sub.scr : '—'}</td></tr>`;
+
+        // +/-
+        h += `<tr class="row-pm"><td class="sticky-left">+/-</td>`;
+        for (let i = start; i < end; i++) h += `<td class="${pmColor(r.pm[i])}">${r.pm[i] || '—'}</td>`;
+        h += `<td class="sticky-right ${pmColor(fmtPM(sub.pm))}">${sub.pmN ? fmtPM(sub.pm) : 'E'}</td></tr>`;
+
+        // Penalties
+        h += `<tr class="row-pen"><td class="sticky-left">PENALTIES</td>`;
+        for (let i = start; i < end; i++) h += `<td style="color:var(--red);">${r.penalties[i] || 0}</td>`;
+        h += `<td class="sticky-right" style="color:var(--red);">${sub.pen}</td></tr>`;
+
         // Lost Balls
         h += `<tr class="row-lb"><td class="sticky-left">LOST BALLS</td>`;
         for (let i = start; i < end; i++) h += `<td style="color:var(--amber);">${r.lostBalls[i] || 0}</td>`;
@@ -150,4 +2077,419 @@
           </table>
         </div>
       `;
-// ... existing code ...
+
+      document.getElementById('detail-body').innerHTML =
+        buildReadGrid(0, 9, 'FRONT 9', st.out) +
+        buildReadGrid(9, 18, 'BACK 9', st.inn) +
+        fullSummaryTable;
+
+      document.getElementById('detail-delete-btn').onclick = () => {
+        historyRounds = historyRounds.filter((x) => x.id !== id);
+        persist();
+        closeDetailModal();
+        renderHistory();
+        updateTotals();
+        showToast('Round deleted.');
+      };
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    /* ==================== ONLINE COURSE SEARCH (GOLFCOURSEAPI.COM) ==================== */
+    function getGolfApiKey() {
+      try {
+        return (localStorage.getItem(KEYS.GCAPI_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function syncGolfApiKeyUI() {
+      const key = getGolfApiKey();
+      const setupEl = document.getElementById('gcapi-key-setup');
+      const connEl = document.getElementById('gcapi-key-connected');
+      if (!setupEl || !connEl) return;
+      if (key) {
+        setupEl.style.display = 'none';
+        connEl.style.display = 'flex';
+      } else {
+        setupEl.style.display = 'block';
+        connEl.style.display = 'none';
+      }
+    }
+
+    function saveGolfApiKey() {
+      const input = document.getElementById('gcapi-key-input');
+      const val = (input.value || '').trim();
+      if (!val) {
+        setApiMsg('Paste your GolfCourseAPI key first.', 'err');
+        return;
+      }
+      try {
+        localStorage.setItem(KEYS.GCAPI_KEY, val);
+      } catch (e) {}
+      input.value = '';
+      syncGolfApiKeyUI();
+      setApiMsg('', '');
+      showToast('API key saved on this device!');
+    }
+
+    function editGolfApiKey() {
+      const setupEl = document.getElementById('gcapi-key-setup');
+      const connEl = document.getElementById('gcapi-key-connected');
+      const input = document.getElementById('gcapi-key-input');
+      if (setupEl) setupEl.style.display = 'block';
+      if (connEl) connEl.style.display = 'none';
+      if (input) {
+        input.value = getGolfApiKey();
+        input.focus();
+      }
+    }
+
+    function setApiMsg(text, type) {
+      const el = document.getElementById('gcapi-msg');
+      if (!el) return;
+      el.className = 'api-msg' + (type ? ' ' + type : '');
+      el.textContent = text;
+    }
+
+    function extractParsFromCourseObj(courseObj) {
+      if (!courseObj || !courseObj.tees) return null;
+      const teeBuckets = [];
+      if (Array.isArray(courseObj.tees.male)) teeBuckets.push(...courseObj.tees.male);
+      if (Array.isArray(courseObj.tees.female)) teeBuckets.push(...courseObj.tees.female);
+      for (const tee of teeBuckets) {
+        if (Array.isArray(tee.holes) && tee.holes.length >= 18) {
+          const pars = tee.holes.slice(0, 18).map((h) => {
+            const p = parseInt(h.par, 10);
+            return (!isNaN(p) && p >= 3 && p <= 6) ? p : 4;
+          });
+          return pars;
+        }
+      }
+      // Handle 9-hole courses by repeating front 9 if only 9 holes exist
+      for (const tee of teeBuckets) {
+        if (Array.isArray(tee.holes) && tee.holes.length === 9) {
+          const nine = tee.holes.map((h) => {
+            const p = parseInt(h.par, 10);
+            return (!isNaN(p) && p >= 3 && p <= 6) ? p : 4;
+          });
+          return [...nine, ...nine];
+        }
+      }
+      return null;
+    }
+
+    function formatCourseDisplayName(c) {
+      const club = (c.club_name || '').trim();
+      const course = (c.course_name || '').trim();
+      if (club && course && club.toLowerCase() !== course.toLowerCase()) {
+        return `${club} – ${course}`;
+      }
+      return course || club || 'Golf Course';
+    }
+
+    function formatCourseLocation(c) {
+      const loc = c.location || {};
+      const parts = [loc.city, loc.state, loc.country].filter(Boolean);
+      return parts.join(', ');
+    }
+
+    async function searchOnlineCourses() {
+      const apiKey = getGolfApiKey();
+      const query = (document.getElementById('gcapi-search-input').value || '').trim();
+      const resultsEl = document.getElementById('gcapi-results');
+      const btn = document.getElementById('gcapi-search-btn');
+
+      if (!apiKey) {
+        setApiMsg('Save your free GolfCourseAPI key above before searching.', 'err');
+        return;
+      }
+      if (!query) {
+        setApiMsg('Type a golf course name to search.', 'err');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '...';
+      resultsEl.innerHTML = '';
+      setApiMsg(`Searching for "${query}"...`, 'info');
+
+      try {
+        const resp = await fetch(
+          `https://api.golfcourseapi.com/v1/search?search_query=${encodeURIComponent(query)}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Key ${apiKey}`,
+            },
+          }
+        );
+
+        if (resp.status === 401 || resp.status === 403) {
+          setApiMsg('API key was rejected. Tap "Change Key" and double-check your key from golfcourseapi.com.', 'err');
+          return;
+        }
+        if (!resp.ok) {
+          setApiMsg(`Search failed (HTTP ${resp.status}). Try again in a moment.`, 'err');
+          return;
+        }
+
+        const data = await resp.json();
+        const courses = Array.isArray(data.courses) ? data.courses : [];
+        lastSearchResults = courses;
+
+        if (courses.length === 0) {
+          setApiMsg(`No courses found for "${query}". Try a shorter name or enter it manually below.`, 'info');
+          return;
+        }
+
+        setApiMsg(`Found ${courses.length} course${courses.length === 1 ? '' : 's'}. Tap Import to add to your library.`, 'info');
+        resultsEl.innerHTML = courses.slice(0, 10).map((c, idx) => {
+          const title = formatCourseDisplayName(c);
+          const loc = formatCourseLocation(c);
+          const pars = extractParsFromCourseObj(c);
+          const parTxt = pars ? `Par ${pars.reduce((a, b) => a + b, 0)}` : 'Tap Import to load pars';
+          return `
+            <div class="api-result-item">
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-serif); font-size:14px; font-weight:700; color:var(--green-dark);">${esc(title)}</div>
+                <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">${esc(loc ? `${loc} · ${parTxt}` : parTxt)}</div>
+              </div>
+              <button type="button" id="import-btn-${idx}" class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="importOnlineCourse(${idx})">Import</button>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        setApiMsg(
+          'Could not connect directly to GolfCourseAPI (network or browser CORS restriction). Check your internet connection or enter the course manually below.',
+          'err'
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search';
+      }
+    }
+
+    async function importOnlineCourse(idx) {
+      const course = lastSearchResults[idx];
+      if (!course) return;
+      const btn = document.getElementById('import-btn-' + idx);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
+      }
+
+      try {
+        let pars = extractParsFromCourseObj(course);
+        let fullObj = course;
+
+        // If search result didn't include hole-by-hole pars, fetch full course details by ID
+        if (!pars && course.id) {
+          const apiKey = getGolfApiKey();
+          const resp = await fetch(`https://api.golfcourseapi.com/v1/courses/${encodeURIComponent(course.id)}`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Key ${apiKey}`,
+            },
+          });
+          if (resp.ok) {
+            const detail = await resp.json();
+            fullObj = detail.course || detail;
+            pars = extractParsFromCourseObj(fullObj);
+          }
+        }
+
+        const displayName = formatCourseDisplayName(fullObj);
+
+        if (!pars) {
+          // Pre-fill manual form name so user can quickly finish entering pars
+          document.getElementById('new-c-name').value = displayName;
+          setApiMsg(`"${displayName}" doesn't have hole-by-hole pars in the database yet—its name was filled in below so you can save it manually.`, 'info');
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Import';
+          }
+          return;
+        }
+
+        savedCourses.unshift({
+          id: 'c-' + Date.now(),
+          name: displayName,
+          pars,
+        });
+        persist();
+        renderQuickCourseDropdown();
+        renderCourses();
+        showToast(`Imported "${displayName}"!`);
+        if (btn) {
+          btn.textContent = 'Added ✓';
+        }
+      } catch (err) {
+        setApiMsg('Could not import course details. Check your connection and try again.', 'err');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Import';
+        }
+      }
+    }
+
+    /* ==================== COURSES TAB ==================== */
+    function buildNewCourseParInputs() {
+      const defPars = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
+      let fHtml = '', bHtml = '';
+      for (let i = 0; i < 9; i++) {
+        fHtml += `<div class="par-mini-box"><span>${i + 1}</span><input id="nc-par-${i}" class="par-mini-input tabular" type="number" inputmode="numeric" min="3" max="6" value="${defPars[i]}" oninput="updateNewCourseParBadges()" /></div>`;
+      }
+      for (let i = 9; i < 18; i++) {
+        bHtml += `<div class="par-mini-box"><span>${i + 1}</span><input id="nc-par-${i}" class="par-mini-input tabular" type="number" inputmode="numeric" min="3" max="6" value="${defPars[i]}" oninput="updateNewCourseParBadges()" /></div>`;
+      }
+      document.getElementById('new-c-front-pars').innerHTML = fHtml;
+      document.getElementById('new-c-back-pars').innerHTML = bHtml;
+      updateNewCourseParBadges();
+    }
+
+    function updateNewCourseParBadges() {
+      let out = 0, inn = 0;
+      for (let i = 0; i < 9; i++) {
+        out += parseInt(document.getElementById('nc-par-' + i).value, 10) || 4;
+      }
+      for (let i = 9; i < 18; i++) {
+        inn += parseInt(document.getElementById('nc-par-' + i).value, 10) || 4;
+      }
+      setText('nc-out-badge', `OUT: ${out}`);
+      setText('nc-in-badge', `IN: ${inn} · TOTAL: ${out + inn}`);
+    }
+
+    function addCustomCourse() {
+      const name = document.getElementById('new-c-name').value.trim();
+      if (!name) {
+        showToast('Enter a course name.');
+        return;
+      }
+      const pars = [];
+      for (let i = 0; i < 18; i++) {
+        let p = parseInt(document.getElementById('nc-par-' + i).value, 10);
+        if (isNaN(p) || p < 3) p = 4;
+        if (p > 6) p = 6;
+        pars.push(p);
+      }
+      savedCourses.unshift({ id: 'c-' + Date.now(), name, pars });
+      document.getElementById('new-c-name').value = '';
+      persist();
+      renderQuickCourseDropdown();
+      renderCourses();
+      showToast(`Saved "${name}"!`);
+    }
+
+    function renderCourses() {
+      const list = document.getElementById('courses-list');
+      setText('courses-count', `${savedCourses.length} course${savedCourses.length === 1 ? '' : 's'}`);
+      list.innerHTML = savedCourses.map((c) => {
+        const f9 = c.pars.slice(0, 9).reduce((a, b) => a + b, 0);
+        const b9 = c.pars.slice(9, 18).reduce((a, b) => a + b, 0);
+        const tot = f9 + b9;
+        return `
+          <div class="course-item">
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-serif); font-size:15px; font-weight:700; color:var(--green-dark);">${esc(c.name)}</div>
+              <div class="tabular" style="font-size:12px; color:var(--ink-muted); margin-top:3px;">Par ${tot} (OUT ${f9} / IN ${b9})</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="loadCourse('${c.id}')">Load to Scorecard</button>
+              ${savedCourses.length > 1 ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteCourse('${c.id}')" aria-label="Delete">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuickCourseDropdown() {
+      const sel = document.getElementById('quick-course-select');
+      sel.innerHTML = `<option value="">Select course...</option>` +
+        savedCourses.map((c) => {
+          const tot = c.pars.reduce((a, b) => a + b, 0);
+          return `<option value="${c.id}">${esc(c.name)} (Par ${tot})</option>`;
+        }).join('');
+    }
+
+    function handleQuickCourse(id) {
+      if (!id) return;
+      loadCourse(id);
+      document.getElementById('quick-course-select').value = '';
+    }
+
+    function loadCourse(id) {
+      const c = savedCourses.find((x) => x.id === id);
+      if (!c) return;
+      activeRound.courseName = c.name;
+      activeRound.pars = [...c.pars];
+      for (let i = 0; i < 18; i++) syncAutoPM(i);
+      persist();
+      renderMeta();
+      renderActiveScorecard();
+      switchTab('scorecard');
+      showToast(`Loaded ${c.name}`);
+    }
+
+    function deleteCourse(id) {
+      savedCourses = savedCourses.filter((c) => c.id !== id);
+      persist();
+      renderQuickCourseDropdown();
+      renderCourses();
+      showToast('Course removed.');
+    }
+
+    /* ==================== CONFIRM & TOAST ==================== */
+    function openConfirm(type) {
+      pendingAction = type;
+      if (type === 'reset') {
+        setText('confirm-title', 'Clear Scorecard?');
+        setText('confirm-body', 'Clear all hole scores, +/-, penalties, lost balls, and tee shots to start a fresh round?');
+      }
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      pendingAction = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (pendingAction === 'reset') {
+        const curCourse = savedCourses.find((c) => c.name === activeRound.courseName) || savedCourses[0];
+        activeRound = createBlankRound(curCourse);
+        activeNine = 'front';
+        persist();
+        renderMeta();
+        renderActiveScorecard();
+        showToast('Scorecard cleared.');
+      }
+      closeConfirmModal();
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    /* ==================== BOOT ==================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderQuickCourseDropdown();
+      renderMeta();
+      renderActiveScorecard();
+      buildNewCourseParInputs();
+      syncGolfApiKeyUI();
+    });
+  </script>
+</body>
+</html>
