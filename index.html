@@ -403,6 +403,45 @@
       font-weight: 600;
     }
 
+    /* Interactive Flip Button (Front 9 <-> Back 9) */
+    .flip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-tile);
+      color: var(--gold);
+      border: 1px solid rgba(233, 196, 106, 0.55);
+      border-radius: 999px;
+      padding: 5px 12px;
+      min-height: 32px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .flip-btn:active {
+      transform: scale(0.94);
+      background: rgba(233, 196, 106, 0.2);
+    }
+
+    @keyframes cardFlipIn {
+      0% {
+        opacity: 0.35;
+        transform: rotateY(-12deg) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .card-flipping {
+      animation: cardFlipIn 0.24s ease-out;
+    }
+
     .table-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -1099,24 +1138,24 @@
           <span class="legend-item"><span class="leg-icon leg-double"></span>Double+ (+2+)</span>
         </div>
 
-        <!-- 4A. Front 9 Scorecard Grid -->
-        <div class="scorecard-wrap">
+        <!-- 4. Single Flippable Scorecard Grid (Front 9 / Back 9) -->
+        <div id="scorecard-card" class="scorecard-wrap">
           <div class="scorecard-banner">
-            <span class="scorecard-banner-title">FRONT 9 (HOLES 1–9)</span>
-            <span class="scorecard-banner-hint">Swipe &rarr;</span>
+            <span id="scorecard-side-title" class="scorecard-banner-title">FRONT 9 (HOLES 1–9)</span>
+            <button type="button" id="flip-card-btn" class="flip-btn" onclick="flipScorecard()" aria-label="Flip between Front 9 and Back 9">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 2l4 4-4 4" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <path d="M7 22l-4-4 4-4" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+              <span>Flip</span>
+            </button>
           </div>
-          <div class="table-scroll">
+          <div id="front-table-scroll" class="table-scroll">
             <table id="front-table" class="sc-table"></table>
           </div>
-        </div>
-
-        <!-- 4B. Back 9 Scorecard Grid -->
-        <div class="scorecard-wrap">
-          <div class="scorecard-banner">
-            <span class="scorecard-banner-title">BACK 9 (HOLES 10–18)</span>
-            <span class="scorecard-banner-hint">Swipe &rarr;</span>
-          </div>
-          <div class="table-scroll">
+          <div id="back-table-scroll" class="table-scroll" style="display: none;">
             <table id="back-table" class="sc-table"></table>
           </div>
         </div>
@@ -1397,6 +1436,8 @@
     let historyRounds = [];
     let savedCourses = [];
     let pendingAction = null;
+    let currentNine = 'front';
+    let flipTimer = null;
 
     /* ==================== STORAGE & INIT ==================== */
     function loadState() {
@@ -1575,6 +1616,33 @@
     }
 
     /* ==================== SCORECARD RENDER & EVENTS ==================== */
+    function applyScorecardSide(animate = false) {
+      const isFront = currentNine === 'front';
+      const titleEl = document.getElementById('scorecard-side-title');
+      const frontWrap = document.getElementById('front-table-scroll');
+      const backWrap = document.getElementById('back-table-scroll');
+      const cardEl = document.getElementById('scorecard-card');
+
+      if (titleEl) {
+        titleEl.textContent = isFront ? 'FRONT 9 (HOLES 1–9)' : 'BACK 9 (HOLES 10–18)';
+      }
+      if (frontWrap) frontWrap.style.display = isFront ? 'block' : 'none';
+      if (backWrap) backWrap.style.display = isFront ? 'none' : 'block';
+
+      if (animate && cardEl) {
+        cardEl.classList.remove('card-flipping');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('card-flipping');
+        clearTimeout(flipTimer);
+        flipTimer = setTimeout(() => cardEl.classList.remove('card-flipping'), 280);
+      }
+    }
+
+    function flipScorecard() {
+      currentNine = currentNine === 'front' ? 'back' : 'front';
+      applyScorecardSide(true);
+    }
+
     function buildTable(tableId, start, end, totalLabel) {
       const table = document.getElementById(tableId);
       let html = '<thead><tr class="row-hole"><th class="sticky-left">HOLE</th>';
@@ -2102,10 +2170,16 @@
       if (pendingAction === 'reset') {
         const curCourse = savedCourses.find((c) => c.name === activeRound.courseName) || savedCourses[0];
         activeRound = createBlankRound(curCourse);
+        currentNine = 'front';
         persist();
         renderMeta();
         buildTable('front-table', 0, 9, 'OUT');
         buildTable('back-table', 9, 18, 'IN');
+        applyScorecardSide(false);
+        const fScroll = document.getElementById('front-table-scroll');
+        const bScroll = document.getElementById('back-table-scroll');
+        if (fScroll) fScroll.scrollLeft = 0;
+        if (bScroll) bScroll.scrollLeft = 0;
         updateTotals();
         showToast('Scorecard cleared.');
       }
