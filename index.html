@@ -966,6 +966,86 @@
       gap: 10px;
     }
 
+    /* Online Course Lookup (GolfCourseAPI.com) */
+    .api-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .api-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eae5d9;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .api-badge.connected {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .api-key-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .api-search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .api-status-msg {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .api-status-msg.error {
+      background: #fdf2f2;
+      border-color: rgba(178, 58, 58, 0.35);
+      color: var(--red);
+    }
+
+    .api-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .api-results:empty {
+      display: none;
+    }
+
+    .api-result-item {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -1253,6 +1333,36 @@
       <!-- ===================================================== -->
       <section id="panel-courses" class="tab-panel">
 
+        <!-- Online Course Search & Auto-Import (GolfCourseAPI.com) -->
+        <div class="card">
+          <div class="api-head">
+            <h2 class="card-title" style="margin:0;">Search Online Courses</h2>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="api-status-pill" class="api-badge">Key Needed</span>
+              <button type="button" id="api-key-toggle-btn" class="btn btn-secondary btn-sm" style="min-height:30px; padding:4px 9px; font-size:11px;" onclick="toggleApiKeyBox()">Set Key</button>
+            </div>
+          </div>
+
+          <div id="api-key-box" class="api-key-box">
+            <label class="field-label" for="api-key-input">GolfCourseAPI Key (Saved privately on this phone)</label>
+            <div class="api-search-row">
+              <input id="api-key-input" class="input" type="password" placeholder="Paste your GolfCourseAPI key..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn btn-primary btn-sm" style="min-height:44px; padding:0 14px;" onclick="saveApiKey()">Save</button>
+            </div>
+            <div style="font-size:11px; color:var(--ink-muted); margin-top:6px; line-height:1.4;">
+              Free key at <strong>golfcourseapi.com</strong> (35 lookups/day). Stored only on your phone—never uploaded to GitHub.
+            </div>
+          </div>
+
+          <div class="api-search-row">
+            <input id="api-search-input" class="input" type="search" placeholder="Search course (e.g., Torrey Pines)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchOnlineCourses(); }" />
+            <button type="button" id="api-search-btn" class="btn btn-primary" onclick="searchOnlineCourses()">Search</button>
+          </div>
+
+          <div id="api-msg" class="api-status-msg" style="display:none;"></div>
+          <div id="api-results" class="api-results"></div>
+        </div>
+
         <!-- Save New Course Form (NO Rating and NO Slope) -->
         <div class="card">
           <h2 class="card-title">Save New Course</h2>
@@ -1333,8 +1443,10 @@
       HISTORY: 'clubhouse_v4_history',
       COURSES: 'clubhouse_v4_courses',
       INIT: 'clubhouse_v4_init',
+      API_KEY: 'clubhouse_v4_golfcourse_api_key',
     };
 
+    const GOLF_API_BASE = 'https://api.golfcourseapi.com/v1';
     const MAX_ROUNDS = 15;
 
     const DEFAULT_COURSES = [
@@ -1438,10 +1550,13 @@
     let pendingAction = null;
     let currentNine = 'front';
     let flipTimer = null;
+    let courseApiKey = '';
+    let lastApiResults = [];
 
     /* ==================== STORAGE & INIT ==================== */
     function loadState() {
       try {
+        courseApiKey = (localStorage.getItem(KEYS.API_KEY) || '').trim();
         const storedCourses = JSON.parse(localStorage.getItem(KEYS.COURSES) || 'null');
         savedCourses = Array.isArray(storedCourses) && storedCourses.length ? storedCourses : [...DEFAULT_COURSES];
 
@@ -2151,6 +2266,284 @@
       showToast('Course removed.');
     }
 
+    /* ==================== ONLINE COURSE SEARCH (GOLFCOURSEAPI) ==================== */
+    function renderApiKeyUI(forceShowBox = false) {
+      const pill = document.getElementById('api-status-pill');
+      const box = document.getElementById('api-key-box');
+      const toggleBtn = document.getElementById('api-key-toggle-btn');
+      const input = document.getElementById('api-key-input');
+      const hasKey = Boolean(courseApiKey);
+
+      if (pill) {
+        pill.textContent = hasKey ? '✓ Connected' : 'Key Needed';
+        pill.classList.toggle('connected', hasKey);
+      }
+      if (input) input.value = courseApiKey;
+
+      const showBox = forceShowBox || !hasKey;
+      if (box) box.style.display = showBox ? 'block' : 'none';
+      if (toggleBtn) {
+        toggleBtn.textContent = showBox ? (hasKey ? 'Hide' : 'Set Key') : 'Edit Key';
+      }
+    }
+
+    function toggleApiKeyBox() {
+      const box = document.getElementById('api-key-box');
+      if (!box) return;
+      const isCurrentlyHidden = box.style.display === 'none';
+      renderApiKeyUI(isCurrentlyHidden);
+      if (isCurrentlyHidden) {
+        const input = document.getElementById('api-key-input');
+        if (input) input.focus();
+      }
+    }
+
+    function saveApiKey() {
+      const input = document.getElementById('api-key-input');
+      if (!input) return;
+      const val = input.value.trim();
+      courseApiKey = val;
+      try {
+        if (val) localStorage.setItem(KEYS.API_KEY, val);
+        else localStorage.removeItem(KEYS.API_KEY);
+      } catch (e) {}
+      setApiMessage('');
+      renderApiKeyUI(false);
+      showToast(val ? 'API key saved on this device!' : 'API key cleared.');
+    }
+
+    function setApiMessage(text, isError = false) {
+      const el = document.getElementById('api-msg');
+      if (!el) return;
+      if (!text) {
+        el.style.display = 'none';
+        el.textContent = '';
+        el.classList.remove('error');
+        return;
+      }
+      el.textContent = text;
+      el.classList.toggle('error', isError);
+      el.style.display = 'block';
+    }
+
+    function formatCourseDisplayName(c) {
+      const club = (c.club_name || '').trim();
+      const course = (c.course_name || '').trim();
+      if (club && course) {
+        if (course.toLowerCase().includes(club.toLowerCase())) return course;
+        if (club.toLowerCase().includes(course.toLowerCase())) return club;
+        return `${club} — ${course}`;
+      }
+      return course || club || 'Unnamed Course';
+    }
+
+    function formatCourseLocation(loc) {
+      if (!loc || typeof loc !== 'object') return '';
+      return [loc.city, loc.state, loc.country].filter(Boolean).join(', ');
+    }
+
+    function extractParsFromCourse(course) {
+      if (!course || !course.tees) return null;
+      const teeLists = [];
+      if (Array.isArray(course.tees)) {
+        teeLists.push(...course.tees);
+      } else {
+        if (Array.isArray(course.tees.male)) teeLists.push(...course.tees.male);
+        if (Array.isArray(course.tees.female)) teeLists.push(...course.tees.female);
+      }
+
+      let fallbackNine = null;
+      for (const tee of teeLists) {
+        if (!tee || !Array.isArray(tee.holes) || tee.holes.length === 0) continue;
+        const pars = tee.holes
+          .map((h) => parseInt(h && h.par, 10))
+          .filter((p) => !isNaN(p) && p >= 3 && p <= 6);
+
+        if (pars.length >= 18) {
+          return {
+            pars: pars.slice(0, 18),
+            teeName: tee.tee_name || '',
+            holeCount: 18,
+          };
+        }
+        if (pars.length === 9 && !fallbackNine) {
+          fallbackNine = {
+            pars: [...pars, ...pars],
+            teeName: tee.tee_name || '',
+            holeCount: 9,
+          };
+        }
+      }
+      return fallbackNine;
+    }
+
+    async function searchOnlineCourses() {
+      const qInput = document.getElementById('api-search-input');
+      const btn = document.getElementById('api-search-btn');
+      const resultsEl = document.getElementById('api-results');
+      const query = qInput ? qInput.value.trim() : '';
+
+      if (!courseApiKey) {
+        renderApiKeyUI(true);
+        setApiMessage('Paste and save your free GolfCourseAPI key above first.', true);
+        return;
+      }
+      if (query.length < 2) {
+        setApiMessage('Type at least 2 letters of a course name to search.', true);
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
+      }
+      if (resultsEl) resultsEl.innerHTML = '';
+      setApiMessage(`Searching for "${query}"...`);
+
+      try {
+        const res = await fetch(
+          `${GOLF_API_BASE}/search?search_query=${encodeURIComponent(query)}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Key ${courseApiKey}`,
+            },
+          }
+        );
+
+        if (res.status === 401 || res.status === 403) {
+          renderApiKeyUI(true);
+          setApiMessage('API key was rejected. Double-check your key from golfcourseapi.com and save it again.', true);
+          return;
+        }
+        if (res.status === 429) {
+          setApiMessage('Daily free lookup limit reached (35/day). Try again tomorrow or enter pars manually below.', true);
+          return;
+        }
+        if (!res.ok) {
+          setApiMessage(`Search failed (status ${res.status}). Please try again.`, true);
+          return;
+        }
+
+        const data = await res.json();
+        const courses = Array.isArray(data.courses) ? data.courses : [];
+        lastApiResults = courses;
+
+        if (courses.length === 0) {
+          setApiMessage(`No courses matched "${query}". Try a shorter name or enter it manually below.`);
+          return;
+        }
+
+        setApiMessage(`Found ${courses.length} match${courses.length === 1 ? '' : 'es'}. Tap Import to grab all 18 pars.`);
+        if (resultsEl) {
+          resultsEl.innerHTML = courses.slice(0, 12).map((c) => {
+            const title = formatCourseDisplayName(c);
+            const loc = formatCourseLocation(c.location);
+            const cid = String(c.id || '');
+            return `
+              <div class="api-result-item">
+                <div style="min-width:0;">
+                  <div style="font-family:var(--font-serif); font-size:14px; font-weight:700; color:var(--green-dark);">${esc(title)}</div>
+                  ${loc ? `<div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">${esc(loc)}</div>` : ''}
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="importOnlineCourse('${esc(cid)}', this)">Import</button>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        setApiMessage('Could not connect to GolfCourseAPI. Check your signal—if you are online and still see this, the API may require a Supabase proxy (CORS).', true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Search';
+        }
+      }
+    }
+
+    async function importOnlineCourse(courseId, btnEl) {
+      if (!courseId || !courseApiKey) return;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Loading...';
+      }
+
+      try {
+        // Check if the search summary already carries full hole pars; otherwise fetch full course details
+        let summary = lastApiResults.find((x) => String(x.id) === String(courseId));
+        let extracted = summary ? extractParsFromCourse(summary) : null;
+        let fullCourse = summary;
+
+        if (!extracted) {
+          const res = await fetch(
+            `${GOLF_API_BASE}/courses/${encodeURIComponent(courseId)}`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Key ${courseApiKey}`,
+              },
+            }
+          );
+
+          if (!res.ok) {
+            setApiMessage(`Could not load hole pars for that course (status ${res.status}).`, true);
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Import'; }
+            return;
+          }
+
+          const data = await res.json();
+          fullCourse = data.course || data;
+          extracted = extractParsFromCourse(fullCourse);
+        }
+
+        const displayName = formatCourseDisplayName(fullCourse || summary || {});
+
+        if (!extracted) {
+          // Pre-fill manual form if API entry has no hole-by-hole pars
+          const nameInput = document.getElementById('new-c-name');
+          if (nameInput) nameInput.value = displayName;
+          setApiMessage(`"${displayName}" doesn't have hole-by-hole pars listed yet. We filled the course name below so you can enter the pars manually.`);
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'No Pars'; }
+          return;
+        }
+
+        const { pars, holeCount } = extracted;
+        const totPar = pars.reduce((a, b) => a + b, 0);
+
+        // Update existing saved course with same name, or add to top of Saved Courses
+        const existingIdx = savedCourses.findIndex(
+          (c) => c.name.toLowerCase() === displayName.toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          savedCourses[existingIdx].pars = pars;
+        } else {
+          savedCourses.unshift({
+            id: 'c-' + Date.now(),
+            name: displayName,
+            pars,
+          });
+        }
+
+        persist();
+        renderQuickCourseDropdown();
+        renderCourses();
+
+        if (btnEl) {
+          btnEl.textContent = '✓ Saved';
+          btnEl.disabled = true;
+        }
+
+        const note = holeCount === 9 ? ' (9-hole pars repeated to 18)' : '';
+        showToast(`Imported "${displayName}" (Par ${totPar})${note}!`);
+      } catch (err) {
+        setApiMessage('Failed to download course pars. Please try again.', true);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Import';
+        }
+      }
+    }
+
     /* ==================== CONFIRM & TOAST ==================== */
     function openConfirm(type) {
       pendingAction = type;
@@ -2203,6 +2596,7 @@
       buildTable('front-table', 0, 9, 'OUT');
       buildTable('back-table', 9, 18, 'IN');
       buildNewCourseParInputs();
+      renderApiKeyUI(false);
       updateTotals();
     });
   </script>
