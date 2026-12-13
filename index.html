@@ -372,7 +372,7 @@
       border-radius: 1px;
     }
 
-    /* Traditional Scorecard Grid */
+    /* Traditional Scorecard Grid & Flip Cards */
     .scorecard-wrap {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -382,19 +382,23 @@
       transition: transform 0.16s ease, opacity 0.16s ease;
     }
 
-    .scorecard-wrap.flipping {
+    .scorecard-wrap.flipping,
+    .totals-card.flipping {
       transform: scaleY(0.96);
       opacity: 0.65;
+    }
+
+    .totals-card {
+      transition: transform 0.16s ease, opacity 0.16s ease;
     }
 
     .scorecard-banner {
       background: var(--green-dark);
       color: #f9f7f2;
-      padding: 8px 12px;
+      padding: 9px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       border-bottom: 1.5px solid var(--gold-deep);
     }
 
@@ -411,9 +415,9 @@
       font-weight: 600;
     }
 
-    /* Gold-trimmed Flip Button */
+    /* Gold-outlined Flip button inside Scorecard Banner */
     .flip-btn {
-      background: var(--green-tile);
+      background: rgba(233, 196, 106, 0.14);
       color: var(--gold);
       border: 1.25px solid var(--gold);
       border-radius: 999px;
@@ -432,7 +436,31 @@
 
     .flip-btn:active {
       transform: scale(0.94);
-      background: rgba(233, 196, 106, 0.18);
+      background: rgba(233, 196, 106, 0.28);
+    }
+
+    /* Matching Flip button on Full Round Totals Card */
+    .totals-flip-btn {
+      background: var(--green-dark);
+      color: var(--gold);
+      border: 1.25px solid var(--gold-deep);
+      border-radius: 999px;
+      padding: 5px 14px;
+      min-height: 32px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .totals-flip-btn:active {
+      transform: scale(0.94);
+      background: var(--green-tile);
     }
 
     .table-scroll {
@@ -500,11 +528,7 @@
       font-weight: 800;
       padding: 8px 4px;
     }
-
-    table.sc-table .row-hole .sticky-left {
-      background: #eae5d9;
-    }
-
+    table.sc-table .row-hole .sticky-left { background: #eae5d9; }
     table.sc-table .row-hole .sticky-right {
       background: var(--green-dark) !important;
       color: var(--gold) !important;
@@ -563,17 +587,9 @@
       box-shadow: 0 0 0 2px rgba(24, 58, 44, 0.14);
     }
 
-    .cell-input.par-input {
-      color: var(--green-dark);
-    }
-
-    .cell-input.pen-input {
-      color: var(--red);
-    }
-
-    .cell-input.lb-input {
-      color: var(--amber);
-    }
+    .cell-input.par-input { color: var(--green-dark); }
+    .cell-input.pen-input { color: var(--red); }
+    .cell-input.lb-input { color: var(--amber); }
 
     /* Score Shape Indicator Wrapper */
     .score-wrap {
@@ -639,7 +655,7 @@
       pointer-events: none;
     }
 
-    /* Tee Shot Toggle Button (Unplayed -> Check -> X) */
+    /* Tee Shot 3-State Toggle Button (• -> ✓ -> ✕) */
     .tee-btn {
       width: 40px;
       height: 40px;
@@ -676,7 +692,7 @@
     .text-over { color: var(--red) !important; }
     .text-even { color: var(--ink-muted) !important; }
 
-    /* Full Round Totals Card */
+    /* Full Round Totals & Score Breakdown Tables */
     table.totals-table {
       width: 100%;
       border-collapse: collapse;
@@ -747,7 +763,7 @@
 
     .btn:disabled {
       opacity: 0.6;
-      cursor: not-allowed;
+      cursor: default;
     }
 
     .btn-primary {
@@ -914,11 +930,15 @@
     .stat-chip.pen .stat-chip-val { color: var(--red); }
     .stat-chip.lb .stat-chip-val { color: var(--amber); }
 
-    /* Courses Tab & Online Search */
+    /* Online Course Search (GolfCourseAPI) */
     .api-key-row {
       display: flex;
       gap: 8px;
-      align-items: center;
+      align-items: stretch;
+    }
+
+    .api-key-row .input {
+      flex: 1;
     }
 
     .api-status-bar {
@@ -938,25 +958,23 @@
 
     .api-msg {
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.4;
       margin-top: 8px;
-      padding: 9px 11px;
-      border-radius: 10px;
       display: none;
     }
 
     .api-msg.info {
       display: block;
-      background: var(--bg-page);
-      border: 1px solid var(--border);
       color: var(--ink-muted);
     }
 
     .api-msg.err {
       display: block;
-      background: #fdf2f2;
-      border: 1px solid rgba(178, 58, 58, 0.35);
       color: var(--red);
+      background: #fdf2f2;
+      border: 1px solid rgba(178, 58, 58, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
     }
 
     .api-results {
@@ -966,10 +984,14 @@
       margin-top: 10px;
     }
 
+    .api-results:empty {
+      display: none;
+    }
+
     .api-result-item {
       background: var(--bg-white);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
       padding: 10px 11px;
       display: flex;
       align-items: center;
@@ -977,6 +999,7 @@
       gap: 10px;
     }
 
+    /* Courses Tab */
     .par-section-head {
       display: flex;
       justify-content: space-between;
@@ -1208,20 +1231,21 @@
         <div id="scorecard-wrap" class="scorecard-wrap">
           <div class="scorecard-banner">
             <span id="sc-banner-title" class="scorecard-banner-title">FRONT 9 (HOLES 1–9)</span>
-            <button type="button" id="flip-btn" class="flip-btn" onclick="flipScorecard()" aria-label="Flip between Front 9 and Back 9">Flip</button>
+            <button type="button" id="flip-nine-btn" class="flip-btn" onclick="flipScorecard()" aria-label="Flip between Front 9 and Back 9">Flip</button>
           </div>
           <div id="sc-table-scroll" class="table-scroll">
             <table id="active-sc-table" class="sc-table"></table>
           </div>
         </div>
 
-        <!-- 5. Full Round Totals Card -->
-        <div class="card" style="padding: 13px 0 8px;">
+        <!-- 5. Flippable Full Round Totals / Score Breakdown Card -->
+        <div id="totals-card" class="card totals-card" style="padding: 13px 0 8px;">
           <div style="padding: 0 14px 10px; display:flex; justify-content:space-between; align-items:center;">
-            <h2 class="card-title" style="margin:0;">Full Round Totals</h2>
-            <span id="totals-par-badge" class="tabular" style="font-size:12px; font-weight:700; color:var(--green-dark); background:var(--green-soft); padding:4px 10px; border-radius:999px;">Par 72</span>
+            <h2 id="totals-card-title" class="card-title" style="margin:0;">Full Round Totals</h2>
+            <button type="button" id="totals-flip-btn" class="totals-flip-btn" onclick="flipTotalsCard()" aria-label="Flip between Full Round Totals and Score Breakdown">Flip</button>
           </div>
-          <table class="totals-table">
+          <!-- Front Side: Full Round Totals -->
+          <table id="totals-table-main" class="totals-table">
             <thead>
               <tr>
                 <th>Stat</th>
@@ -1266,6 +1290,49 @@
                 <td id="ft-out-tee">0/9</td>
                 <td id="ft-in-tee">0/9</td>
                 <td id="ft-tot-tee" class="tot-col">0/18</td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- Back Side: Score Breakdown (Birdies, Pars, Bogeys, Double Bogeys, 8+) -->
+          <table id="totals-table-breakdown" class="totals-table" style="display:none;">
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th>Front 9 (OUT)</th>
+                <th>Back 9 (IN)</th>
+                <th>Full Round</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--green-mid);">Birdies</td>
+                <td id="bd-out-birdies" style="color:var(--green-mid);">0</td>
+                <td id="bd-in-birdies" style="color:var(--green-mid);">0</td>
+                <td id="bd-tot-birdies" class="tot-col" style="color:var(--green-mid);">0</td>
+              </tr>
+              <tr>
+                <td>Pars</td>
+                <td id="bd-out-pars">0</td>
+                <td id="bd-in-pars">0</td>
+                <td id="bd-tot-pars" class="tot-col">0</td>
+              </tr>
+              <tr>
+                <td style="color:var(--amber);">Bogeys</td>
+                <td id="bd-out-bogeys" style="color:var(--amber);">0</td>
+                <td id="bd-in-bogeys" style="color:var(--amber);">0</td>
+                <td id="bd-tot-bogeys" class="tot-col" style="color:var(--amber);">0</td>
+              </tr>
+              <tr>
+                <td style="color:var(--red);">Double Bogeys</td>
+                <td id="bd-out-doubles" style="color:var(--red);">0</td>
+                <td id="bd-in-doubles" style="color:var(--red);">0</td>
+                <td id="bd-tot-doubles" class="tot-col" style="color:var(--red);">0</td>
+              </tr>
+              <tr>
+                <td style="color:var(--red);">8+</td>
+                <td id="bd-out-eightplus" style="color:var(--red);">0</td>
+                <td id="bd-in-eightplus" style="color:var(--red);">0</td>
+                <td id="bd-tot-eightplus" class="tot-col" style="color:var(--red);">0</td>
               </tr>
             </tbody>
           </table>
@@ -1508,6 +1575,7 @@
     let savedCourses = [];
     let pendingAction = null;
     let activeNine = 'front'; // 'front' or 'back'
+    let totalsView = 'totals'; // 'totals' or 'breakdown'
     let lastSearchResults = [];
 
     /* ==================== STORAGE & INIT ==================== */
@@ -1593,11 +1661,22 @@
     function calcStats(r) {
       const sliceStats = (start, end) => {
         let par = 0, scr = 0, scrN = 0, pm = 0, pmN = 0, pen = 0, lb = 0, tee = 0;
+        let birdies = 0, pars = 0, bogeys = 0, doubles = 0, eightPlus = 0;
         for (let i = start; i < end; i++) {
           const p = parseInt(r.pars[i], 10);
           if (!isNaN(p)) par += p;
           const s = parseInt(r.scores[i], 10);
-          if (!isNaN(s)) { scr += s; scrN++; }
+          if (!isNaN(s) && s > 0) {
+            scr += s;
+            scrN++;
+            const holePar = !isNaN(p) ? p : 4;
+            const diff = s - holePar;
+            if (s >= 8) eightPlus++;
+            else if (diff <= -1) birdies++;
+            else if (diff === 0) pars++;
+            else if (diff === 1) bogeys++;
+            else if (diff === 2) doubles++;
+          }
           const m = parsePM(r.pm[i]);
           if (!isNaN(m)) { pm += m; pmN++; }
           const pn = parseInt(r.penalties[i], 10);
@@ -1606,7 +1685,7 @@
           if (!isNaN(l)) lb += l;
           if (r.goodTees[i] === 1 || r.goodTees[i] === true) tee++;
         }
-        return { par, scr, scrN, pm, pmN, pen, lb, tee };
+        return { par, scr, scrN, pm, pmN, pen, lb, tee, birdies, pars, bogeys, doubles, eightPlus };
       };
       const out = sliceStats(0, 9);
       const inn = sliceStats(9, 18);
@@ -1621,6 +1700,11 @@
         totPen: out.pen + inn.pen,
         totLB: out.lb + inn.lb,
         totTee: out.tee + inn.tee,
+        totBirdies: out.birdies + inn.birdies,
+        totPars: out.pars + inn.pars,
+        totBogeys: out.bogeys + inn.bogeys,
+        totDoubles: out.doubles + inn.doubles,
+        totEightPlus: out.eightPlus + inn.eightPlus,
       };
     }
 
@@ -1679,7 +1763,7 @@
       }
     }
 
-    /* ==================== FLIPPABLE SCORECARD RENDER & EVENTS ==================== */
+    /* ==================== FLIPPABLE SCORECARD & TOTALS ==================== */
     function flipScorecard() {
       const wrap = document.getElementById('scorecard-wrap');
       if (wrap) wrap.classList.add('flipping');
@@ -1690,6 +1774,25 @@
         if (scroller) scroller.scrollLeft = 0;
         if (wrap) wrap.classList.remove('flipping');
       }, 120);
+    }
+
+    function flipTotalsCard() {
+      const card = document.getElementById('totals-card');
+      if (card) card.classList.add('flipping');
+      setTimeout(() => {
+        totalsView = totalsView === 'totals' ? 'breakdown' : 'totals';
+        renderTotalsCardFace();
+        if (card) card.classList.remove('flipping');
+      }, 120);
+    }
+
+    function renderTotalsCardFace() {
+      const isMain = totalsView === 'totals';
+      setText('totals-card-title', isMain ? 'Full Round Totals' : 'Score Breakdown');
+      const mainTbl = document.getElementById('totals-table-main');
+      const bdTbl = document.getElementById('totals-table-breakdown');
+      if (mainTbl) mainTbl.style.display = isMain ? '' : 'none';
+      if (bdTbl) bdTbl.style.display = isMain ? 'none' : '';
     }
 
     function renderActiveScorecard() {
@@ -1882,7 +1985,6 @@
       setText('strip-index', idxStr);
 
       // Full Round Totals Table
-      setText('totals-par-badge', `Par ${st.totPar}`);
       setText('ft-out-par', st.out.par);
       setText('ft-in-par', st.inn.par);
       setText('ft-tot-par', st.totPar);
@@ -1901,6 +2003,23 @@
       setText('ft-out-tee', `${st.out.tee}/9`);
       setText('ft-in-tee', `${st.inn.tee}/9`);
       setText('ft-tot-tee', `${st.totTee}/18`);
+
+      // Score Breakdown Table (Back Side of Flip Card)
+      setText('bd-out-birdies', st.out.birdies);
+      setText('bd-in-birdies', st.inn.birdies);
+      setText('bd-tot-birdies', st.totBirdies);
+      setText('bd-out-pars', st.out.pars);
+      setText('bd-in-pars', st.inn.pars);
+      setText('bd-tot-pars', st.totPars);
+      setText('bd-out-bogeys', st.out.bogeys);
+      setText('bd-in-bogeys', st.inn.bogeys);
+      setText('bd-tot-bogeys', st.totBogeys);
+      setText('bd-out-doubles', st.out.doubles);
+      setText('bd-in-doubles', st.inn.doubles);
+      setText('bd-tot-doubles', st.totDoubles);
+      setText('bd-out-eightplus', st.out.eightPlus);
+      setText('bd-in-eightplus', st.inn.eightPlus);
+      setText('bd-tot-eightplus', st.totEightPlus);
     }
 
     function setText(id, val) {
@@ -2307,7 +2426,6 @@
         const displayName = formatCourseDisplayName(fullObj);
 
         if (!pars) {
-          // Pre-fill manual form name so user can quickly finish entering pars
           document.getElementById('new-c-name').value = displayName;
           setApiMsg(`"${displayName}" doesn't have hole-by-hole pars in the database yet—its name was filled in below so you can save it manually.`, 'info');
           if (btn) {
@@ -2464,9 +2582,11 @@
         const curCourse = savedCourses.find((c) => c.name === activeRound.courseName) || savedCourses[0];
         activeRound = createBlankRound(curCourse);
         activeNine = 'front';
+        totalsView = 'totals';
         persist();
         renderMeta();
         renderActiveScorecard();
+        renderTotalsCardFace();
         showToast('Scorecard cleared.');
       }
       closeConfirmModal();
